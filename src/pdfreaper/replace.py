@@ -1,5 +1,6 @@
 """Conservative edits to simple PDF text-showing operators."""
 
+import math
 import re
 
 from pypdf import PdfWriter
@@ -53,7 +54,55 @@ def encoded(text):
     return ByteStringObject(raw)
 
 
-def rewrite(obj, font, rules, log, location):
+def font_widths(info, font):
+    """Map WinAnsi bytes to PDF advances in thousandths of an em."""
+    if info.get("/Subtype") != "/Type1":
+        return None, "unsupported_font_type"
+    if (
+        info.get("/Encoding") != "/WinAnsiEncoding"
+        or "/ToUnicode" in info
+        or font in ("Symbol", "ZapfDingbats")
+    ):
+        return None, "unsupported_encoding"
+
+    if "/Widths" in info:
+        first, last = info.get("/FirstChar"), info.get("/LastChar")
+        values = info["/Widths"]
+        if not (
+            isinstance(first, int)
+            and isinstance(last, int)
+            and 0 <= first <= last <= 255
+            and isinstance(values, ArrayObject)
+            and len(values) == last - first + 1
+        ):
+            return None, "invalid_widths"
+        widths = {}
+        for code, entry in enumerate(values, first):
+            advance = entry.get_object()
+            if (
+                not isinstance(advance, (int, float))
+                or not math.isfinite(advance)
+                or advance < 0
+            ):
+                return None, "invalid_widths"
+            if advance > 0:
+                widths[code] = float(advance)
+    elif font in pdfmetrics.standardFonts and "/FontDescriptor" not in info:
+        widths = {i: w for i, w in enumerate(pdfmetrics.getFont(font).widths) if w > 0}
+    else:
+        return None, "missing_widths"
+
+    descriptor = info["/FontDescriptor"] if "/FontDescriptor" in info else {}
+    if "/CharSet" in descriptor:
+        names = set(re.findall(r"/([^/\s]+)", str(descriptor["/CharSet"])))
+        vector = pdfmetrics.getEncoding("WinAnsiEncoding").vector
+        widths = {code: w for code, w in widths.items() if vector[code] in names}
+    elif re.match(r"^[A-Z]{6}\+", font):
+        return None, "unverified_subset"
+    return widths, None
+
+
+def rewrite(obj, widths, rules, log, location):
     if isinstance(obj, TextStringObject):
         raw = obj.original_bytes
     elif isinstance(obj, ByteStringObject):
@@ -76,8 +125,12 @@ def rewrite(obj, font, rules, log, location):
         except UnicodeError:
             event["status"] = "unsupported_encoding"
             continue
-        old_width = pdfmetrics.stringWidth(text[i:end], font, 1000)
-        width = pdfmetrics.stringWidth(value, font, 1000)
+        try:
+            old_width = sum(widths[code] for code in raw[i:end])
+            width = sum(widths[code] for code in new)
+        except KeyError as exc:
+            event.update(status="missing_glyph_metrics", code=exc.args[0])
+            continue
         if width > old_width + 0.01:
             event.update(status="overflow", available=old_width, required=width)
             continue
@@ -108,6 +161,7 @@ def edit_page(page, n, rules, log):
     if hasattr(fonts, "get_object"):
         fonts = fonts.get_object()
     state = {"/font": None, b"Tw": 0, b"Tc": 0, b"Tr": 0}
+    metrics = {}
     stack = []
     changed = False
     for index, (args, op) in enumerate(content.operations):
@@ -134,14 +188,12 @@ def edit_page(page, n, rules, log):
             ref = state["/font"]
             info = fonts[ref] if ref in fonts else {}
             font = str(info.get("/BaseFont", "")).lstrip("/")
-            if (
-                font not in pdfmetrics.standardFonts
-                or font in ("Symbol", "ZapfDingbats")
-                or info.get("/Subtype") != "/Type1"
-                or info.get("/Encoding") != "/WinAnsiEncoding"
-                or any(k in info for k in ("/Widths", "/ToUnicode", "/FontDescriptor"))
-            ):
-                log.append(dict(loc, status="unsupported_encoding", font=font))
+            loc["font"] = font
+            if ref not in metrics:
+                metrics[ref] = font_widths(info, font)
+            widths, reason = metrics[ref]
+            if reason:
+                log.append(dict(loc, status=reason))
                 continue
             if any(state[k] for k in [b"Tw", b"Tc", b"Tr"]):
                 log.append(dict(loc, status="unsupported_text_state"))
@@ -150,7 +202,7 @@ def edit_page(page, n, rules, log):
             out = ArrayObject()
             start = len(log)
             for part, obj in enumerate(pieces):
-                out.extend(rewrite(obj, font, rules, log, dict(loc, part=part)))
+                out.extend(rewrite(obj, widths, rules, log, dict(loc, part=part)))
             if any(x["status"] == "replace" for x in log[start:]):
                 content.operations[index] = ([out], b"TJ")
                 changed = True
