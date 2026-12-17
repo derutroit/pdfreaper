@@ -8,6 +8,7 @@ from pathlib import Path
 
 
 LOGO = Path(__file__).with_name("pdfreaper-dark.png")
+CREDIT = "by ketr0it"
 HEX = "[ " + b"PDFREAPER".hex(" ") + " ]"
 # Five columns per letter, one bit per pixel in each row.
 GLYPHS = {
@@ -43,7 +44,7 @@ def cells(width, height, color):
         return f"\033[38;5;{shade}m{text}\033[0m"
 
     if width < 56 or height < 8:
-        return "PDFREAPER" + ("\n" + tint(HEX) if width >= len(HEX) else "")
+        return "PDFREAPER  " + CREDIT + ("\n" + tint(HEX) if width >= len(HEX) else "")
 
     show_jester = width >= 76 and height >= 10
     lines = [s.ljust(18) + "  " for s in JESTER] if show_jester else [""] * 8
@@ -57,7 +58,7 @@ def cells(width, height, color):
     if color:
         base = "".join(f"{GLYPHS[ch][-1]:05b}0" for ch in "PDFREAPER")
         lines[top + 5] += tint(base.replace("1", "▔").replace("0", " "), 131)
-    lines[top + 6] += tint(HEX.center(53))
+    lines[top + 6] += "     " + tint(HEX) + "   " + CREDIT
     return "\n".join(line.rstrip() for line in lines).rstrip()
 
 
@@ -91,5 +92,5 @@ def banner():
             if os.getenv("TERM_PROGRAM") == "iTerm.app":
                 return graphics("iterm", cols)
     if not interactive or sys.stdout.encoding.lower() not in ("utf-8", "utf8"):
-        return "PDFREAPER  " + HEX
+        return f"PDFREAPER  {HEX}   {CREDIT}"
     return cells(width, height, color)

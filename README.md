@@ -1,4 +1,4 @@
-![PDFREAPER](assets/pdfreaper-preview.png)
+![PDFREAPER by ketr0it](assets/pdfreaper-preview.png)
 
 # pdfreaper 2.0
 
@@ -6,18 +6,18 @@ A CPU-only CLI for personal, offline PDF processing and byte art. It runs locall
 
 ## Start on Ubuntu 24.04 LTS
 
-Use a directory you own with Python 3.12 or newer. From the unpacked repository, run
+Use a directory you own with Python 3.12 or newer. Clone from GitHub and run
 
 ```bash
-./install.sh --audit
-source .venv/bin/activate
+git clone https://github.com/derutroit/pdfreaper.git && cd pdfreaper
+./install.sh --audit && source .venv/bin/activate
 pdfreaper
 pdfreaper --help
 pdfreaper preview examples/digital.pdf --map examples/rules.json
 pdfreaper replace examples/digital.pdf --map examples/rules.json
 ```
 
-The first command uses apt with sudo for system packages and installs the locked Python environment in .venv. Omit `--audit` for a smaller install with the built-in auditor. The switch adds unredact-tools. Running the installer again syncs the selected extras. With system dependencies already present, use `PDFREAPER_SKIP_APT=1 ./install.sh --audit`. Activate the environment in each new shell or call `.venv/bin/pdfreaper` directly.
+The installer uses apt with sudo for system packages and installs the locked Python environment in .venv. Omit `--audit` for a smaller install with the built-in auditor. The switch adds unredact-tools. Running the installer again syncs the selected extras. With system dependencies already present, use `PDFREAPER_SKIP_APT=1 ./install.sh --audit`. Activate the environment in each new shell or call `.venv/bin/pdfreaper` directly.
 
 The sample replacement creates **output/digital.edited.pdf** and **reports/digital.replace.json**. Look for “Oak Bay / Sky / blue / 2026”. Use `--workdir run2` to keep a second run separate. Existing filenames, including report names, cause an error. Use a filesystem that supports hard links.
 

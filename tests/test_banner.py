@@ -17,7 +17,7 @@ class BannerTests(unittest.TestCase):
         self.assertIn(HEX, home)
         self.assertIn("pdfreaper --help", home)
         self.assertNotIn("\033", home)
-        self.assertEqual(run("--logo").strip(), "PDFREAPER  " + HEX)
+        self.assertEqual(run("--logo").strip(), "PDFREAPER  " + HEX + "   by ketr0it")
         self.assertNotIn(HEX, run("--help"))
         self.assertTrue(run("--version").startswith("pdfreaper 2."))
 
@@ -26,6 +26,7 @@ class BannerTests(unittest.TestCase):
             text = cells(width, 16, False)
             self.assertLessEqual(max(map(len, text.splitlines())), width)
             self.assertIn(HEX, text)
+            self.assertIn("by ketr0it", text)
             if width >= 79:
                 self.assertIn("█", text)
                 self.assertRegex(text, "[⠁-⣿]")
