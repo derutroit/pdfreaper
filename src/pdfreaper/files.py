@@ -77,7 +77,7 @@ def protected(reader):
 
 def mark(writer, action):
     writer.add_metadata(
-        {"/Title": f"EDITED COPY - pdfreaper {action}", "/Producer": "pdfreaper 2.0.1"}
+        {"/Title": f"EDITED COPY - pdfreaper {action}", "/Producer": "pdfreaper 2.0.2"}
     )
 
 

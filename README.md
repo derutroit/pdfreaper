@@ -19,6 +19,8 @@ The first command uses apt with sudo for system packages and installs the locked
 
 The sample replacement creates **output/digital.edited.pdf** and **reports/digital.replace.json**. Look for “Oak Bay / Sky / blue / 2026”. Use `--workdir run2` to keep a second run separate. Existing filenames, including report names, cause an error. Use a filesystem that supports hard links.
 
+If apt reports missing packages, run `apt-cache policy tesseract-ocr tesseract-ocr-eng tesseract-ocr-spa`. If any candidate is missing on Ubuntu 24.04, check that Universe is enabled and `sudo apt-get update` succeeds. Retry the installer before activating .venv. A fresh Git clone has no .venv until setup creates it.
+
 ## Startup logo
 
 Run `pdfreaper` without arguments for the logo and command list. Run `pdfreaper --logo` for just the logo. The command returns to the shell so you can enter your next command. The Docker equivalent is `docker compose run --rm pdfreaper`.
@@ -116,6 +118,6 @@ docker compose run --rm --entrypoint python pdfreaper -m unittest discover -s /o
 
 The suite uses synthetic files from examples/. Their generator is tests/fixtures.py and refuses to overwrite them. The optional scanner test skips on a core-only installation. Every produced PDF is reopened and rendered page by page with PDFium. [Validation results and limitations](docs/validation.md) include independent Poppler checks.
 
-The lock pins Python dependencies with hashes. The installer pins uv, Tesseract and both language packs for Ubuntu 24.04. Docker pins the base digest. Other operating system packages receive repository updates. Byte equality across different tool versions, platforms and arbitrary PDFs is not guaranteed.
+The lock pins Python dependencies with hashes. The native installer pins uv and uses the Tesseract and language pack versions available from your configured apt repositories. Docker pins the Ubuntu base digest, Tesseract and language packs. Other operating system packages receive repository updates. Byte equality across different tool versions, platforms and arbitrary PDFs is not guaranteed.
 
 See [LICENSE](LICENSE) for the GNU GPL v3 and [scanner notes](docs/scanner.md) for third-party licensing.

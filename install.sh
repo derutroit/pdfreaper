@@ -11,8 +11,14 @@ if [ "${PDFREAPER_SKIP_APT:-0}" != 1 ]; then
   admin=()
   if (( EUID != 0 )); then admin=(sudo); fi
   "${admin[@]}" apt-get update
-  "${admin[@]}" env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-    ca-certificates python3 python3-venv tesseract-ocr=5.3.4-1build5 tesseract-ocr-eng=1:4.1.0-2 tesseract-ocr-spa=1:4.1.0-2 ghostscript fonts-dejavu-core
+  # Use the distribution's candidates. Exact Ubuntu builds belong in Docker.
+  if ! "${admin[@]}" env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends --no-remove \
+    ca-certificates python3 python3-venv tesseract-ocr tesseract-ocr-eng tesseract-ocr-spa ghostscript fonts-dejavu-core; then
+    echo "System package installation failed before virtual environment setup." >&2
+    echo "Check apt-cache policy tesseract-ocr tesseract-ocr-eng tesseract-ocr-spa" >&2
+    echo "On Ubuntu, verify that the Universe repository is enabled." >&2
+    exit 1
+  fi
 fi
 python3 -c 'import sys; assert sys.version_info >= (3,12), "Python 3.12+ required"'
 if ! command -v uv >/dev/null || [[ "$(uv --version)" != "uv 0.13.9"* ]]; then

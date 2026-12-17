@@ -23,7 +23,7 @@ def parser():
         prog="pdfreaper",
         description="Local PDF processing. Existing files are never replaced.",
     )
-    p.add_argument("--version", action="version", version="pdfreaper 2.0.1")
+    p.add_argument("--version", action="version", version="pdfreaper 2.0.2")
     p.add_argument(
         "--logo", action=ShowLogo, nargs=0, help="Display the PDFREAPER logo and exit"
     )
@@ -99,9 +99,9 @@ def main():
     if len(sys.argv) == 1:
         print(banner())
         print(
-            "\npdfreaper 2.0.1  |  Offline PDF toolkit"
+            "\npdfreaper 2.0.2  |  Offline PDF toolkit"
             if sys.stdout.isatty()
-            else "\npdfreaper 2.0.1"
+            else "\npdfreaper 2.0.2"
         )
         print("  preview   replace   batch   ocr   audit   hexart")
         print("\nRun pdfreaper --help or pdfreaper <command> --help.")
