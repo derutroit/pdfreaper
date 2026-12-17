@@ -1,3 +1,5 @@
+![PDFREAPER](assets/pdfreaper-preview.png)
+
 # pdfreaper 2.0
 
 A CPU-only CLI for personal, offline PDF processing and byte art. It runs locally with no AI services, account, or document uploads. Install once with network access. All processing commands work offline.
@@ -25,7 +27,7 @@ If apt reports missing packages, run `apt-cache policy tesseract-ocr tesseract-o
 
 Run `pdfreaper` without arguments for the logo and command list. Run `pdfreaper --logo` for just the logo. The command returns to the shell so you can enter your next command. The Docker equivalent is `docker compose run --rm pdfreaper`.
 
-Kitty and iTerm2 can display the [transparent PNG](src/pdfreaper/pdfreaper-dark.png) directly on a dark background. Other UTF-8 terminals use a character rendition of the same mascot. For the full design use at least 80 columns and 24 rows. Narrow windows show a shorter version. Use `NO_COLOR=1 pdfreaper` for monochrome text. Redirected output is plain text. Help, version and processing commands stay banner-free.
+Kitty and iTerm2 can display the [transparent PNG](src/pdfreaper/pdfreaper-dark.png) directly on a dark background. Other UTF-8 terminals use a character rendition of the same mascot. The ANSI Shadow design uses a monochrome jester, muted coral accents and a hex signature spelling PDFREAPER. The character version fits in 76 columns by 10 rows. Use an 80 × 24 terminal to see the whole layout. Narrow windows show a shorter version. Use `NO_COLOR=1 pdfreaper` for monochrome text. Redirected output is plain text. Help, version and processing commands stay banner-free.
 
 ## Replace and preview
 

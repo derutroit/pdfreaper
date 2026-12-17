@@ -9,6 +9,8 @@ paths = [
     Path(x)
     for x in (
         "README.md",
+        "assets/pdfreaper-preview.png",
+        "assets/pdfreaper.svg",
         "src/pdfreaper/pdfreaper-dark.png",
         "LICENSE",
         "install.sh",

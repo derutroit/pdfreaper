@@ -29,7 +29,30 @@ class BannerTests(unittest.TestCase):
             if width >= 79:
                 self.assertIn("█", text)
                 self.assertRegex(text, "[⠁-⣿]")
-        self.assertIn("\033[92m", cells(79, 16, True))
+        for width in (56, 75, 76, 79, 120):
+            rows = cells(width, 24, True).splitlines()
+            self.assertLessEqual(len(rows), 10)
+            self.assertLessEqual(
+                max(len(re.sub(r"\x1b\[[0-9;]+m", "", r)) for r in rows), width
+            )
+            self.assertIn("\033[38;5;131m", "".join(rows))
+            if width >= 76:
+                self.assertTrue(all("\033" not in row[:18] for row in rows))
+
+    def test_compact_artwork(self):
+        from PIL import Image
+
+        self.assertEqual(bytes.fromhex(HEX[1:-1]), b"PDFREAPER")
+        with Image.open(LOGO) as image:
+            self.assertEqual(image.size, (2400, 510))
+            self.assertEqual(image.mode, "RGBA")
+            mascot = image.crop((0, 0, 480, 510))
+            self.assertTrue(
+                all(r == g == b for r, g, b, a in mascot.get_flattened_data() if a)
+            )
+            self.assertTrue(
+                any(r > g + 25 and a for r, g, b, a in image.get_flattened_data())
+            )
 
     @patch("sys.stdout.isatty", return_value=True)
     def test_terminal_protocols(self, _):

@@ -6,7 +6,6 @@ import shutil
 import sys
 from pathlib import Path
 
-from PIL import Image
 
 LOGO = Path(__file__).with_name("pdfreaper-dark.png")
 HEX = "[ " + b"PDFREAPER".hex(" ") + " ]"
@@ -21,43 +20,45 @@ GLYPHS = {
 }
 
 
-def mascot(cols, rows):
-    # Sample the line art to a 2x4 dot grid per Unicode braille cell.
-    with Image.open(LOGO) as logo:
-        alpha = logo.getchannel("A").crop((0, 0, 617, 724))
-        dots = alpha.resize((2 * cols, 4 * rows), Image.Resampling.BOX)
-    bits = ((1, 8), (2, 16), (4, 32), (64, 128))
-    for y in range(0, dots.height, 4):
-        line = ""
-        for x in range(0, dots.width, 2):
-            mask = sum(
-                bit
-                for dy, pair in enumerate(bits)
-                for dx, bit in enumerate(pair)
-                if dots.getpixel((x + dx, y + dy)) >= 36
-            )
-            line += chr(0x2800 + mask) if mask else " "
-        yield line
+# Fixed ten-row rendition of the jester. Keep the mascot independent of
+# font metrics, terminal width and the graphical banner's pixel dimensions.
+JESTER = (
+    "           ⠠⠤⢀⣤⣤⡀",
+    " ⣀⣀⣀⣀⣀⣀⣀⠤⢒⠶⠚⢪⣿⢯⣿⣧⡤",
+    "  ⠈⠉⢒⣢⠄ ⣰⠗⠒⢒⣾⡯⣽⡟ ⠃",
+    " ⢀⣠⡪⠥⠤⡄ ⣿⡄⣀⣸⡿⣷⡿",
+    " ⠚⠁   ⣇ ⠈⠛⢟⣹⣿⢿⣇",
+    "      ⡇⠳⣦⡤⣮⠟⣯⠘⠉",
+    "      ⡇ ⢰⣇⠈⠓⢦⡀",
+    "      ⢸ ⢸⠃⠙⣤⣜⡇",
+    "    ⣀⣠⣯⡀⢺ ⠴⣿⠆",
+    "    ⠈⠟⠑⠿⠇",
+)
 
 
 def cells(width, height, color):
-    def green(s):
-        return f"\033[92m{s}\033[0m" if color else s
+    def tint(text, shade=217):
+        if not color:
+            return text
+        return f"\033[38;5;{shade}m{text}\033[0m"
 
-    if width < 57 or height < 8:
-        return "PDFREAPER" + ("\n" + green(HEX) if width >= len(HEX) else "")
-    cols = min(34, width - 57, int(height * 1.75))
-    rows = round(cols * 0.57)
-    if cols < 16:
-        cols, rows = 0, 8
-    left = list(mascot(cols, rows)) if cols else [""] * rows
-    top = (rows - 8) // 2
+    if width < 56 or height < 8:
+        return "PDFREAPER" + ("\n" + tint(HEX) if width >= len(HEX) else "")
+
+    show_jester = width >= 76 and height >= 10
+    lines = [s.ljust(18) + "  " for s in JESTER] if show_jester else [""] * 8
+    top = 1 if show_jester else 0
     for i in range(5):
-        row = " ".join(f"{GLYPHS[ch][i]:05b}" for ch in "PDFREAPER")
-        word = row.replace("0", " ").replace("1", "█")
-        left[top + i] += "  " + word + (green(" █") if i >= 2 else "")
-    left[top + 6] += "  " + green(HEX.center(53))
-    return "\n".join(line.rstrip() for line in left).rstrip()
+        # A thin shadow in the gap keeps the nine letters visually separate.
+        pixels = "".join(f"{GLYPHS[ch][i]:05b}0" for ch in "PDFREAPER")
+        row = pixels.replace("10", "1>" if color else "10")
+        word = row.replace("1", "█").replace("0", " ").replace(">", tint("▎", 131))
+        lines[top + i] += word + (tint(" █") if i >= 3 else "")
+    if color:
+        base = "".join(f"{GLYPHS[ch][-1]:05b}0" for ch in "PDFREAPER")
+        lines[top + 5] += tint(base.replace("1", "▔").replace("0", " "), 131)
+    lines[top + 6] += tint(HEX.center(53))
+    return "\n".join(line.rstrip() for line in lines).rstrip()
 
 
 def graphics(protocol, cols):
@@ -83,7 +84,7 @@ def banner():
     if color and not (
         os.getenv("TMUX") or os.getenv("STY") or term.startswith(("screen", "tmux"))
     ):
-        cols = min(width, height * 6, 120)
+        cols = min(width, height * 9, 80)
         if cols >= 38:
             if term == "xterm-kitty" or os.getenv("KITTY_WINDOW_ID"):
                 return graphics("kitty", cols)

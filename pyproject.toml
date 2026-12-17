@@ -1,6 +1,6 @@
 [project]
 name = "pdfreaper"
-version = "2.0.2"
+version = "2.0.3"
 description = "Offline PDF editing, OCR, privacy checks and byte art"
 requires-python = ">=3.12"
 license = "GPL-3.0-or-later"
