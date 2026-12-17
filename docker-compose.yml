@@ -1,0 +1,16 @@
+services:
+  pdfreaper:
+    build:
+      context: .
+      args:
+        INSTALL_OPTIONS: "${INSTALL_OPTIONS:-}"
+    network_mode: none
+    user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
+    volumes:
+      - ./input:/data/input:ro
+      - ./examples:/data/examples:ro
+      - ./output:/data/output
+      - ./reports:/data/reports
+      - ./temp:/data/temp
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]

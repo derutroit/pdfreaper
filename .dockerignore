@@ -1,0 +1,11 @@
+**
+!pyproject.toml
+!uv.lock
+!install.sh
+!src/
+!src/**
+!tests/
+!tests/**
+!examples/
+!examples/**
+**/__pycache__/

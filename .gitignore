@@ -1,0 +1,12 @@
+.venv/
+.ruff_cache/
+__pycache__/
+*.egg-info/
+build/
+dist/
+input/
+output/
+reports/
+temp/
+*.zip
+.uv-bootstrap/
